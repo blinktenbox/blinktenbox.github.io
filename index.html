@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10 Minute Mail – Free Temporary Email</title>
+<style>
+  :root{
+    --sage-1:#5e9d8c;
+    --sage-2:#86bfae;
+    --sage-3:#b9dccf;
+    --cream:#fdf8ee;
+    --cream-2:#f6efe0;
+    --ink:#1f2328;
+    --muted:#5f6b66;
+    --lime:#e6f7a6;
+    --lime-2:#c9ec6b;
+    --green:#16a34a;
+    --dark:#2b2d36;
+    --card:rgba(255,255,255,.72);
+    --shadow:0 30px 60px -20px rgba(20,60,50,.35), 0 10px 20px -10px rgba(20,60,50,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--sage-1) 0%,var(--sage-2) 38%,var(--sage-3) 55%,var(--cream) 75%,var(--cream-2) 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  /* floating 3D orbs */
+  .orb{position:fixed;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 30% 30%,#fff 0%,rgba(255,255,255,.2) 35%,transparent 70%);
+    animation:float 9s ease-in-out infinite}
+  .orb.a{width:220px;height:220px;top:6%;left:-60px}
+  .orb.b{width:160px;height:160px;top:40%;right:-40px;animation-delay:-3s}
+  .orb.c{width:260px;height:260px;bottom:-80px;left:20%;animation-delay:-6s;opacity:.35}
+  @keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(10px,-24px,0) scale(1.06)}}
+
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 18px 60px}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--cream);font-size:18px;letter-spacing:.2px}
+  .brand svg{width:44px;height:30px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+  .pill{background:var(--cream);color:var(--green);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+  .btn-dark{
+    background:linear-gradient(180deg,#3a3c46,#22232a);color:#fff;border:0;border-radius:14px;
+    padding:12px 18px;font-weight:800;font-size:13px;letter-spacing:.6px;cursor:pointer;
+    box-shadow:0 10px 20px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-dark:hover{transform:translateY(-2px);box-shadow:0 16px 26px -10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12)}
+  .btn-dark:active{transform:translateY(1px)}
+
+  /* hero */
+  .hero{text-align:center;color:var(--cream);padding:36px 0 14px}
+  .hero h1{font-size:clamp(38px,9vw,58px);line-height:.98;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase;text-shadow:0 8px 24px rgba(0,0,0,.12)}
+  .hero h1 .lime{color:var(--lime);display:block;text-shadow:0 0 30px rgba(230,247,166,.55)}
+  .hero p{margin:18px auto 0;max-width:420px;font-size:16px;line-height:1.55;opacity:.95}
+
+  /* glass 3D card */
+  .card{
+    position:relative;margin-top:26px;background:var(--card);backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(255,255,255,.7);
+    border-radius:26px;padding:22px;box-shadow:var(--shadow);
+    transform-style:preserve-3d;transition:transform .15s ease-out;
+  }
+  .card::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.55),transparent 40%);}
+  .label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+
+  .addr-box{
+    display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:14px 14px 14px 18px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.06), 0 6px 16px -8px rgba(20,60,50,.3);
+  }
+  .addr{flex:1;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;font-weight:600;word-break:break-all;color:var(--ink);min-height:22px}
+  .icon-btn{
+    width:44px;height:44px;border-radius:14px;border:0;cursor:pointer;display:grid;place-items:center;flex:none;
+    background:linear-gradient(180deg,#f4ffd1,var(--lime-2));box-shadow:0 6px 14px -6px rgba(90,130,20,.6);
+    transition:transform .15s ease;
+  }
+  .icon-btn:hover{transform:translateY(-2px) scale(1.04)}
+  .icon-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .icon-btn svg{width:20px;height:20px;stroke:#2a2d12;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .timer{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:pulse 1.6s infinite}
+  .timer.warn .dot{background:#f59e0b;animation-name:pulseW}
+  .timer.over .dot{background:#dc2626;animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 10px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+  @keyframes pulseW{0%{box-shadow:0 0 0 0 rgba(245,158,11,.6)}70%{box-shadow:0 0 0 10px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+  .timer #clock{font-family:"JetBrains Mono",Consolas,monospace;font-size:18px}
+  .bar{height:8px;border-radius:99px;background:rgba(20,60,50,.12);overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--lime-2));border-radius:99px;transition:width 1s linear}
+
+  .ghost{background:transparent;border:2px solid var(--dark);color:var(--dark);border-radius:14px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+  .ghost:hover{background:var(--dark);color:#fff}
+
+  .domains{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .domains select{flex:1;min-width:160px;border-radius:12px;border:1px solid rgba(20,60,50,.2);padding:10px 12px;background:#fff;font-size:14px;color:var(--ink)}
+
+  /* inbox */
+  .inbox{margin-top:22px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px;border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow);overflow:hidden}
+  .inbox-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid rgba(20,60,50,.08)}
+  .inbox-head h2{font-size:17px;font-weight:800}
+  .count{background:var(--dark);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .empty{padding:44px 22px;text-align:center;color:var(--muted)}
+  .empty .envelope{width:70px;height:70px;margin:0 auto 14px;animation:float 4s ease-in-out infinite}
+  .mail{
+    display:flex;gap:14px;padding:16px 22px;cursor:pointer;border-bottom:1px solid rgba(20,60,50,.07);
+    transition:background .2s, transform .2s;animation:slideIn .5s ease both;
+  }
+  .mail:hover{background:rgba(255,255,255,.7);transform:translateX(4px)}
+  .avatar{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:900;color:#2a2d12;
+    background:linear-gradient(135deg,var(--lime),var(--lime-2));box-shadow:0 6px 12px -6px rgba(90,130,20,.7)}
+  .mail .meta{flex:1;min-width:0}
+  .mail .from{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .mail .from small{color:var(--muted);font-weight:600}
+  .mail .subj{font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mail .prev{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+  .waiting{display:flex;align-items:center;gap:10px;justify-content:center;padding:14px;color:var(--muted);font-size:13px;font-weight:600}
+  .spinner{width:16px;height:16px;border:2px solid rgba(20,60,50,.2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* features */
+  .features{display:grid;gap:12px;margin-top:26px}
+  .feat{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.6);border-radius:18px;padding:14px 16px;box-shadow:0 8px 18px -12px rgba(20,60,50,.4);color:var(--ink);font-weight:600;font-size:15px}
+  .check{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;box-shadow:0 6px 12px -4px rgba(22,163,74,.6)}
+  .check svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none}
+
+  footer{text-align:center;color:var(--cream-2);opacity:.9;font-size:13px;margin-top:34px;padding-bottom:10px}
+  footer b{color:#fff}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,40,35,.45);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+  .modal.show{display:flex;animation:fade .25s ease}
+  .sheet{width:100%;max-width:520px;max-height:82vh;overflow:auto;background:var(--cream);border-radius:26px;padding:22px;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);animation:up .35s cubic-bezier(.2,.9,.3,1.2)}
+  .sheet h3{font-size:20px;font-weight:900;margin-bottom:6px}
+  .sheet .from-line{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .sheet .body{background:#fff;border-radius:18px;padding:18px;font-size:15px;line-height:1.6;box-shadow:inset 0 2px 6px rgba(0,0,0,.04)}
+  .sheet .close{margin-top:16px;width:100%}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes up{from{transform:translateY(40px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+  /* expired overlay */
+  .expired{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,40,35,.55);backdrop-filter:blur(8px);z-index:60;padding:20px}
+  .expired.show{display:grid;animation:fade .3s ease}
+  .expired .box{background:var(--cream);border-radius:28px;padding:30px 24px;text-align:center;max-width:380px;width:100%;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);animation:up .4s cubic-bezier(.2,.9,.3,1.2)}
+  .expired .big{font-size:56px;font-weight:900;color:#dc2626;letter-spacing:-2px}
+  .expired h3{font-size:20px;margin:6px 0 8px;font-weight:900}
+  .expired p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:18px}
+  .expired .btn-dark{width:100%}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 14px 30px -8px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:80}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* premium footer */
+  .site-footer{
+    position:relative;margin-top:44px;overflow:hidden;color:#e9efe9;
+    background:linear-gradient(160deg,#2b2d36 0%,#1d1f26 100%);
+    border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:34px 26px 18px;
+    box-shadow:0 30px 60px -25px rgba(10,30,25,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .f-glow{position:absolute;top:-80px;right:-60px;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(230,247,166,.35),transparent 70%);pointer-events:none;filter:blur(8px)}
+  .f-top{position:relative;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:28px}
+  .f-brand p{margin-top:14px;font-size:14px;line-height:1.6;color:#aeb8b3;max-width:260px}
+  .f-logo{color:#fdf8ee}
+  .f-social{display:flex;gap:10px;margin-top:18px}
+  .f-social a{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:all .25s ease}
+  .f-social a:hover{background:var(--lime);transform:translateY(-3px);box-shadow:0 10px 20px -8px rgba(230,247,166,.6)}
+  .f-social svg{width:18px;height:18px;fill:none;stroke:#e9efe9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .f-social a:hover svg{stroke:#2a2d12}
+  .f-col{display:flex;flex-direction:column;gap:10px}
+  .f-col h4{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+  .f-col a{color:#c9d2cd;text-decoration:none;font-size:14px;width:fit-content;position:relative;transition:color .2s, transform .2s}
+  .f-col a::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:0;background:var(--lime);transition:width .25s ease}
+  .f-col a:hover{color:#fff;transform:translateX(3px)}
+  .f-col a:hover::after{width:100%}
+  .f-bottom{position:relative;margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:#8e9a94}
+  .f-bottom b{color:#fff}
+  .f-status{display:flex;align-items:center;gap:8px;background:rgba(22,163,74,.12);color:#9be7b5;padding:6px 12px;border-radius:999px;font-weight:600}
+  .f-status i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.6s infinite}
+  @media (max-width:640px){
+    .f-top{grid-template-columns:1fr 1fr;gap:26px}
+    .f-brand{grid-column:1 / -1}
+  }
+  @media (max-width:420px){ .hero h1{font-size:36px} .btn-dark{padding:10px 14px} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 60 40" aria-hidden="true">
+          <path d="M8 22c0-10 9-16 18-16 6 0 10 3 13 6 4-1 9 1 10 5 1 4-2 7-5 7H16c-5 0-8-1-8-2z" fill="#fdf8ee"/>
+          <circle cx="36" cy="18" r="3" fill="#5e9d8c"/>
+        </svg>
+        Blink Ten Box
+        <span class="pill">Beta</span>
+      </div>
+      <button class="btn-dark" id="newTop">NEW EMAIL</button>
+    </header>
+
+    <section class="hero">
+      <h1>Disposable email.<span class="lime">10 minutes. $0.</span></h1>
+      <p>Signup, verify, download — ekhon ekta temporary inbox niye kaj koro. Time shesh hole email automatically expire hoye jabe.</p>
+    </section>
+
+    <section class="card" id="tilt">
+      <div class="label">Your temporary address</div>
+      <div class="addr-box">
+        <div class="addr" id="addr">Generating…</div>
+        <button class="icon-btn" id="copy" title="Copy" aria-label="Copy address" disabled>
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </button>
+      </div>
+
+      <div class="domains">
+        <select id="domain" aria-label="Choose domain"></select>
+      </div>
+
+      <div class="row">
+        <div class="timer" id="timer">
+          <span class="dot"></span>
+          <span>Expires in</span>
+          <span id="clock">10:00</span>
+        </div>
+        <button class="ghost" id="regen">Change address</button>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+    </section>
+
+    <section class="inbox">
+      <div class="inbox-head">
+        <h2>Inbox</h2>
+        <span class="count" id="count">0</span>
+      </div>
+      <div id="list">
+        <div class="empty" id="empty">
+          <svg class="envelope" viewBox="0 0 70 70"><rect x="6" y="18" width="58" height="40" rx="8" fill="#fff" stroke="#1f2328" stroke-width="2"/><path d="M8 22l27 20 27-20" fill="none" stroke="#5e9d8c" stroke-width="3"/></svg>
+          <div>Abhi kono email aseni.</div>
+        </div>
+        <div class="waiting" id="waiting" style="display:none"><span class="spinner"></span> Waiting for new emails…</div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat"><span class="check"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>No signup needed</div>
+      <div class="feat"><span class="check"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Auto-delete after 10 minutes</div>
+      <div class="feat"><span class="check"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Free, unlimited addresses</div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="f-glow"></div>
+      <div class="f-top">
+        <div class="f-brand">
+          <div class="brand f-logo">
+            <svg viewBox="0 0 60 40" aria-hidden="true">
+              <path d="M8 22c0-10 9-16 18-16 6 0 10 3 13 6 4-1 9 1 10 5 1 4-2 7-5 7H16c-5 0-8-1-8-2z" fill="#fdf8ee"/>
+              <circle cx="36" cy="18" r="3" fill="#5e9d8c"/>
+            </svg>
+            Blink Ten Box
+          </div>
+          <p>Free, instant, disposable email. Signup verify koro, spam ekdom eriye chalo. Time shesh hole sob auto-delete.</p>
+          <div class="f-social">
+            <a href="#" aria-label="Twitter / X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+            <a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 7 3-4 5 4z"/></svg></a>
+            <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.9 2.3 5.9 2.6 5.9 2.6a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.5 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+          </div>
+        </div>
+
+        <div class="f-col">
+          <h4>Tools</h4>
+          <a href="#">Temp Email</a>
+          <a href="#">Email Alias</a>
+          <a href="#">Inbox Checker</a>
+          <a href="#">Burner Address</a>
+        </div>
+
+        <div class="f-col">
+          <h4>Resources</h4>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+          <a href="#guides">Guides</a>
+        </div>
+
+        <div class="f-col">
+          <h4>Legal</h4>
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms of Use</a>
+        </div>
+      </div>
+
+      <div class="f-bottom">
+        <span>© <span id="yr">2026</span> <b>Blink Ten Box</b>. All rights reserved.</span>
+        <span class="f-status"><i></i> All systems operational</span>
+      </div>
+    </footer>
+    <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h3 id="mSubj"></h3>
+      <div class="from-line" id="mFrom"></div>
+      <div class="body" id="mBody"></div>
+      <button class="btn-dark close" id="mClose">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="expired" id="expired">
+    <div class="box">
+      <div class="big">0:00</div>
+      <h3>Email expired</h3>
+      <p>Ei address ar kaj korbe na. Notun ekta email generate kore abar chesta koro.</p>
+      <button class="btn-dark" id="newFromExpired">GET NEW EMAIL</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+<script>
+(function(){
+  const DURATION = 600;               // 10 minutes in seconds
+  const DOMAINS = ["tempbox.io","mailnova.dev","quickinbox.net","zipmail.app"];
+  const SENDERS = [
+    {name:"Welcome Team", email:"hello@", subj:"Welcome! Your inbox is ready", prev:"Thanks for trying Blink Ten Box.", body:"Ei temporary inbox 10 minute por auto-delete hobe. Verification code ba link ei page e ashbe."},
+    {name:"Verify Service", email:"noreply@", subj:"Your verification code: 482915", prev:"Use this code to confirm your email.", body:"Your one-time code is 482915. It expires in 10 minutes. If you did not request this, you can ignore this message."},
+    {name:"Newsletter", email:"news@", subj:"Weekly picks just for you", prev:"Top stories this week…", body:"Here are this week's top picks. Unsubscribe anytime."},
+    {name:"Account Alert", email:"security@", subj:"Confirm your account", prev:"Click the link to activate.", body:"Please confirm your account by opening the link within 10 minutes."}
+  ];
+
+  const $ = id => document.getElementById(id);
+  let addr = "", remaining = DURATION, ticker = null, mailTimer = null, mails = [];
+
+  function rnd(n){const c="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+  function fmt(s){const m=Math.floor(s/60),x=s%60;return m+":"+String(x).padStart(2,"0");}
+
+  // domains
+  DOMAINS.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent="@"+d;$("domain").appendChild(o);});
+
+  function clearMail(){ clearTimeout(mailTimer); mails=[]; renderInbox(); }
+
+  function newAddress(){
+    addr = rnd(10) + "@" + $("domain").value;
+    $("addr").textContent = addr;
+    $("copy").disabled = false;
+    remaining = DURATION;
+    $("expired").classList.remove("show");
+    $("timer").classList.remove("warn","over");
+    clearMail();
+    startTimer();
+    scheduleMails();
+  }
+
+  function startTimer(){
+    clearInterval(ticker);
+    tick();
+    ticker = setInterval(tick, 1000);
+  }
+
+  function tick(){
+    $("clock").textContent = fmt(remaining);
+    $("bar").style.width = (remaining/DURATION*100)+"%";
+    const t=$("timer");
+    t.classList.toggle("warn", remaining<=120 && remaining>0);
+    if(remaining<=0){
+      clearInterval(ticker);
+      t.classList.add("over");
+      $("clock").textContent="0:00";
+      $("copy").disabled = true;
+      clearTimeout(mailTimer);
+      $("waiting").style.display="none";
+      setTimeout(()=>$("expired").classList.add("show"), 400);
+      return;
+    }
+    remaining--;
+  }
+
+  // simulate incoming mail
+  function scheduleMails(){
+    let i=0;
+    const next=()=>{
+      if(remaining<=0) return;
+      $("waiting").style.display="flex";
+      mailTimer=setTimeout(()=>{
+        if(remaining<=0) return;
+        const s = SENDERS[i % SENDERS.length]; i++;
+        mails.unshift({...s, id:Date.now(), time:new Date()});
+        renderInbox(true);
+        next();
+      }, 4000 + Math.random()*5000);
+    };
+    next();
+  }
+
+  function renderInbox(fresh){
+    const list=$("list");
+    [...list.querySelectorAll(".mail")].forEach(n=>n.remove());
+    $("count").textContent = mails.length;
+    $("empty").style.display = mails.length ? "none" : "block";
+    mails.forEach((m,idx)=>{
+      const el=document.createElement("div");
+      el.className="mail";
+      el.style.animationDelay = (fresh && idx===0 ? "0s" : "0s");
+      const init=m.name.charAt(0);
+      el.innerHTML = `<div class="avatar">${init}</div>
+        <div class="meta">
+          <div class="from"><span>${m.name}</span><small>${m.time.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div>
+          <div class="subj"></div>
+          <div class="prev"></div>
+        </div>`;
+      el.querySelector(".subj").textContent=m.subj;
+      el.querySelector(".prev").textContent=m.prev;
+      el.onclick=()=>openMail(m);
+      list.insertBefore(el, $("waiting"));
+    });
+  }
+
+  function openMail(m){
+    $("mSubj").textContent=m.subj;
+    $("mFrom").textContent="From: "+m.name+" <"+m.email+(DOMAINS[0]?"example":"")+">";
+    $("mBody").textContent=m.body;
+    $("modal").classList.add("show");
+  }
+  $("mClose").onclick=()=>$("modal").classList.remove("show");
+  $("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("show");};
+
+  function toast(msg){
+    const t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1600);
+  }
+
+  $("copy").onclick=async()=>{
+    if(!addr) return;
+    try{ await navigator.clipboard.writeText(addr); toast("Address copied!"); }
+    catch(e){
+      const ta=document.createElement("textarea");ta.value=addr;document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");toast("Address copied!");}catch(_){toast("Copy failed");}
+      ta.remove();
+    }
+  };
+
+  $("regen").onclick=newAddress;
+  $("newTop").onclick=newAddress;
+  $("newFromExpired").onclick=newAddress;
+  $("domain").onchange=()=>{ if(addr) newAddress(); };
+
+  // 3D tilt effect
+  const card=$("tilt");
+  card.addEventListener("mousemove",e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg)`;
+  });
+  card.addEventListener("mouseleave",()=>card.style.transform="none");
+
+  newAddress();
+})();
+</script>
+<style>
+  .page-view{display:none;position:relative;z-index:1;margin-top:26px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:26px;padding:28px 24px;box-shadow:var(--shadow);color:var(--ink);line-height:1.7;font-size:15px}
+  .page-view h1{font-size:28px;font-weight:900;margin-bottom:6px;letter-spacing:-.5px}
+  .page-view h2{font-size:18px;font-weight:800;margin:22px 0 6px}
+  .page-view p{margin:8px 0;color:#2e3a36}
+  .page-view ul{margin:6px 0 6px 20px;color:#2e3a36}
+  .page-view .upd{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .back{display:inline-block;margin-bottom:14px;font-weight:800;color:var(--green);text-decoration:none;font-size:14px}
+  .back:hover{text-decoration:underline}
+  .guides{margin-top:22px}
+  .guides h2{color:var(--cream);font-size:22px;font-weight:900;text-align:center;margin-bottom:14px;text-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .g-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .g-card{display:block;text-decoration:none;color:var(--ink);background:var(--card);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:18px;box-shadow:var(--shadow);transition:transform .25s ease;transform-style:preserve-3d}
+  .g-card:hover{transform:translateY(-6px) rotateX(3deg)}
+  .g-tag{display:inline-block;font-size:11px;font-weight:800;background:var(--lime);padding:4px 8px;border-radius:999px;letter-spacing:.5px;text-transform:uppercase}
+  .g-card h3{font-size:16px;font-weight:800;margin:10px 0 6px;line-height:1.3}
+  .g-card p{font-size:13px;color:var(--muted);line-height:1.5}
+  .ad-slot{position:relative;z-index:1;margin:18px auto 0;max-width:520px;text-align:center;min-height:0}
+  .ad-slot:empty{display:none}
+  .adm label{display:block;font-weight:800;margin:14px 0 6px;font-size:14px}
+  .adm textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid rgba(20,60,50,.2);padding:10px;font-family:Consolas,monospace;font-size:12px;background:#fff}
+  .adm .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .adm .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  @media (max-width:520px){ .g-grid{grid-template-columns:1fr} }
+</style>
+<script>
+const SITE = {
+  // Ad code paste korbe Admin panel theke (ba ekhane). Khali thakle slot lukano thakbe.
+  ads: { top: "", middle: "", footer: "" }
+};
+
+const PAGES = {
+  how: { title: "How it works", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Simple guide</div>
+    <h1>How Blink Ten Box works</h1>
+    <p>Blink Ten Box gives you a temporary email address that lasts for 10 minutes. It is useful when a website asks for an email only to send you a code or a confirmation link, and you do not want to share your real inbox.</p>
+    <h2>Step 1: Get your address</h2>
+    <p>When you open the site, a random address is created automatically. Choose a domain from the drop-down if you like, then press copy.</p>
+    <h2>Step 2: Use it on the website</h2>
+    <p>Paste the address into the signup or verification form. Messages that arrive will appear in the inbox within seconds.</p>
+    <h2>Step 3: Read your messages</h2>
+    <p>Tap any message to open it. Codes and links stay visible until the timer ends.</p>
+    <h2>Step 4: It expires</h2>
+    <p>After 10 minutes the address and its messages are removed. You can create a new one at any time.</p>` },
+
+  faq: { title: "FAQ", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Questions</div>
+    <h1>Frequently asked questions</h1>
+    <h2>Is it really free?</h2>
+    <p>Yes. You do not need to create an account, pay, or enter card details.</p>
+    <h2>Why does the address expire?</h2>
+    <p>Temporary inboxes are meant for short tasks. Removing addresses after 10 minutes protects your privacy and keeps the service fast for everyone.</p>
+    <h2>Can I save my messages?</h2>
+    <p>No. Please copy any code or link you need before the timer ends.</p>
+    <h2>Will every website accept this email?</h2>
+    <p>Most sites do, but some block known temporary domains. If that happens, try a different domain from the list or use another address.</p>
+    <h2>Can I send emails from this address?</h2>
+    <p>No. The service is for receiving messages only.</p>
+    <h2>Do you store my data?</h2>
+    <p>We keep only what is needed to run the service. Read the Privacy Policy for details.</p>` },
+
+  privacy: { title: "Privacy Policy", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Last updated: December 2026</div>
+    <h1>Privacy Policy</h1>
+    <p>Your privacy matters to us. This page explains what information Blink Ten Box handles and why.</p>
+    <h2>Information we handle</h2>
+    <ul>
+      <li>Temporary addresses created on the site and the messages received on them.</li>
+      <li>Basic technical data such as browser type and approximate region, used to keep the site working.</li>
+    </ul>
+    <h2>How we use it</h2>
+    <p>We use this information to run the service, prevent abuse, and show advertising. Advertising partners may use cookies to show ads that fit your interests. You can control cookies in your browser settings.</p>
+    <h2>How long we keep data</h2>
+    <p>Temporary inboxes and their messages are deleted automatically after 10 minutes.</p>
+    <h2>Sharing</h2>
+    <p>We do not sell personal information. We may share data with service providers only when needed to run the site, or when required by law.</p>
+    <h2>Children</h2>
+    <p>The service is not aimed at children under 13.</p>
+    <h2>Changes</h2>
+    <p>We may update this policy. The date above shows the latest version.</p>` },
+
+  terms: { title: "Terms of Use", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Last updated: December 2026</div>
+    <h1>Terms of Use</h1>
+    <p>By using Blink Ten Box, you agree to the terms below. If you do not agree, please do not use the site.</p>
+    <h2>Allowed use</h2>
+    <p>Use the temporary address to receive verification codes, confirmations, and similar one-time messages.</p>
+    <h2>Not allowed</h2>
+    <ul>
+      <li>Spam, fraud, harassment, or illegal activity.</li>
+      <li>Using the service to bypass bans or to create fake accounts that break a platform's rules.</li>
+      <li>Attempting to attack, overload, or scrape the site.</li>
+    </ul>
+    <h2>No guarantee</h2>
+    <p>The service is provided as is. Messages may be delayed or lost, and we do not guarantee that every website will accept temporary addresses.</p>
+    <h2>Liability</h2>
+    <p>We are not responsible for losses caused by using or being unable to use the service.</p>
+    <h2>Changes</h2>
+    <p>We may change these terms at any time. Continued use means you accept the updated terms.</p>` },
+
+  "article-1": { title: "Article 1", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Guide · 4 min read</div>
+    <h1>How to use a temporary email for signup verification</h1>
+    <p>Many apps and websites ask for an email before you can use them. For a quick trial, a free service, or a site you may never visit again, giving your main inbox can bring extra newsletters and spam. A temporary email solves this problem.</p>
+    <h2>Why people use temporary email</h2>
+    <p>The most common reasons are simple. You want to test a tool before committing, you need a code to finish signing up, or you do not want your personal address sold to marketing lists. A disposable inbox takes a few seconds to set up and does not need a password.</p>
+    <h2>A simple process</h2>
+    <ul>
+      <li>Open the temporary email page and copy the address.</li>
+      <li>Paste it into the signup form and submit.</li>
+      <li>Wait for the verification code or link to appear in the inbox.</li>
+      <li>Copy the code or open the link before the timer ends.</li>
+    </ul>
+    <h2>Things to keep in mind</h2>
+    <p>Temporary addresses expire, so do not wait too long. Some services block known disposable domains, so if a message never arrives, try another domain. Never use a temporary address for banking, government, or any account you need to recover later, because you will not be able to access messages sent after it expires.</p>
+    <h2>Final thoughts</h2>
+    <p>For quick signups and one-time codes, a 10 minute inbox is a clean, private option. Keep your main email for accounts that matter.</p>` },
+
+  "article-2": { title: "Article 2", html: `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Guide · 4 min read</div>
+    <h1>Protecting your privacy online with disposable emails</h1>
+    <p>Every time you share your email, it can end up in marketing lists, data sales, or leaks. Small habits make a big difference, and disposable email is one of the easiest ones to adopt.</p>
+    <h2>Where your email goes</h2>
+    <p>Shops, forums, apps, and free tools often ask for an email just to deliver a receipt or a download link. Many of them then add you to newsletters you never asked for. Over time your address spreads across databases.</p>
+    <h2>When a disposable address helps</h2>
+    <ul>
+      <li>Trying a new app or tool for the first time.</li>
+      <li>Downloading a free file that asks for an email.</li>
+      <li>Joining a forum or community you may only visit once.</li>
+      <li>Entering a contest or giveaway.</li>
+    </ul>
+    <h2>Other privacy habits</h2>
+    <p>Use a separate email for shopping and social accounts, turn on two-factor authentication for important accounts, and check app permissions from time to time. Unsubscribe from lists you do not read.</p>
+    <h2>The bottom line</h2>
+    <p>You do not need to hide everything, but you can choose where your real email goes. A temporary inbox is a simple tool for every site that does not deserve your main address.</p>` },
+
+  abuse: { title: "Abuse", html: "" }
+};
+
+const HOME_IDS = ["#tilt", ".hero", ".inbox", ".features", "#guides", "#ad-top", "#ad-middle"];
+
+function injectHTML(el, html){
+  el.innerHTML = html;
+  el.querySelectorAll("script").forEach(old=>{
+    const s=document.createElement("script");
+    [...old.attributes].forEach(a=>s.setAttribute(a.name,a.value));
+    s.text=old.text; old.replaceWith(s);
+  });
+}
+
+function buildGuides(){
+  const sec=document.createElement("section");
+  sec.id="guides"; sec.className="guides";
+  sec.innerHTML = `<h2>Guides & tips</h2>
+    <div class="g-grid">
+      <a class="g-card" href="#article-1"><span class="g-tag">Guide</span><h3>How to use a temporary email for signup verification</h3><p>Quick steps to get codes without sharing your main inbox.</p></a>
+      <a class="g-card" href="#article-2"><span class="g-tag">Privacy</span><h3>Protecting your privacy online with disposable emails</h3><p>Simple habits that keep your address out of spam lists.</p></a>
+    </div>`;
+  const features=document.querySelector(".features");
+  features.insertAdjacentElement("afterend", sec);
+}
+
+function buildAdSlots(){
+  const top=document.createElement("div"); top.id="ad-top"; top.className="ad-slot";
+  const hero=document.querySelector(".hero"); hero.insertAdjacentElement("afterend", top);
+  const mid=document.createElement("div"); mid.id="ad-middle"; mid.className="ad-slot";
+  document.querySelector(".inbox").insertAdjacentElement("afterend", mid);
+  const foot=document.createElement("div"); foot.id="ad-footer"; foot.className="ad-slot";
+  document.querySelector(".site-footer").insertAdjacentElement("beforebegin", foot);
+  injectHTML(top, SITE.ads.top||"");
+  injectHTML(mid, SITE.ads.middle||"");
+  injectHTML(foot, SITE.ads.footer||"");
+}
+
+function buildPageView(){
+  const pv=document.createElement("section");
+  pv.id="pageView"; pv.className="page-view";
+  document.querySelector(".site-footer").insertAdjacentElement("beforebegin", pv);
+}
+
+function buildAdmin(){
+  const v = `
+    <a class="back" href="#">← Back to home</a>
+    <div class="upd">Admin panel</div>
+    <h1>Ad slots</h1>
+    <p class="note">Ad code paste korun, Preview e dekhun. Sob thik thakle "Copy config" dhoben, then file er SITE.ads er moddhe replace korben. Ei panel e shudhu ad code change hoy; site live rakhte hosting dorkar (niche dekho).</p>
+    <div class="adm">
+      <label>Top banner (hero er niche)</label>
+      <textarea id="a-top"></textarea>
+      <label>Middle (inbox er niche)</label>
+      <textarea id="a-middle"></textarea>
+      <label>Footer er upor</label>
+      <textarea id="a-footer"></textarea>
+      <div class="row-btns">
+        <button class="btn-dark" id="a-prev">PREVIEW</button>
+        <button class="btn-dark" id="a-copy">COPY CONFIG</button>
+      </div>
+      <p class="note" id="a-msg"></p>
+    </div>`;
+  return v;
+}
+
+function render(){
+  const key=(location.hash||"#").slice(1);
+  const pv=document.getElementById("pageView");
+  const isPage = key && (PAGES[key] || key==="admin");
+  HOME_IDS.forEach(sel=>{
+    document.querySelectorAll(sel).forEach(el=>el.style.display = isPage ? "none" : "");
+  });
+  if(isPage){
+    pv.style.display="block";
+    if(key==="admin"){
+      pv.innerHTML = buildAdmin();
+      document.getElementById("a-top").value = SITE.ads.top||"";
+      document.getElementById("a-middle").value = SITE.ads.middle||"";
+      document.getElementById("a-footer").value = SITE.ads.footer||"";
+      document.getElementById("a-prev").onclick=()=>{
+        injectHTML(document.getElementById("ad-top"), document.getElementById("a-top").value);
+        injectHTML(document.getElementById("ad-middle"), document.getElementById("a-middle").value);
+        injectHTML(document.getElementById("ad-footer"), document.getElementById("a-footer").value);
+        document.getElementById("a-msg").textContent="Preview updated (page refresh e chole jabe).";
+      };
+      document.getElementById("a-copy").onclick=async()=>{
+        const cfg = "const SITE = {\n  ads: {\n    top: " + JSON.stringify(document.getElementById("a-top").value) +
+          ",\n    middle: " + JSON.stringify(document.getElementById("a-middle").value) +
+          ",\n    footer: " + JSON.stringify(document.getElementById("a-footer").value) + "\n  }\n};";
+        try{ await navigator.clipboard.writeText(cfg); document.getElementById("a-msg").textContent="Config copied."; }
+        catch(e){ document.getElementById("a-msg").textContent="Copy hoyni, text select kore copy koren."; }
+      };
+    } else {
+      pv.innerHTML = PAGES[key].html;
+    }
+  } else {
+    pv.style.display="none";
+  }
+  window.scrollTo(0,0);
+}
+
+buildGuides();
+buildAdSlots();
+buildPageView();
+window.addEventListener("hashchange", render);
+render();
+</script>
+
+</body>
+</html>
